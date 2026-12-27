@@ -294,7 +294,7 @@ function renderCommandCenter() {
       <div>
         <span class="eyebrow">Aktueller Fokus</span>
         <h2 id="focus-title">v0.3.0 – Local SyncAgent and Transport Foundation</h2>
-        <p>Die lokale Gateway-/SyncAgent-Komposition aus ADR 0025 ist umgesetzt und beantwortet ausschließlich den lokalen, leeren synthetischen syncTest im separat gestarteten Gateway-Prozess. Ein Browsertransport fehlt weiterhin; es gibt keinen externen Produktdatenfluss und keine Provideranbindung.</p>
+        <p>Über das lokale Gateway beantwortet der SyncAgent ausschließlich den synthetischen syncTest mit leerer Nutzlast. Der Browsertransport ist separat geprüft. Das Dashboard ist noch nicht angebunden.</p>
       </div>
       <div class="phase-progress">
         <div class="progress-meta">
@@ -305,7 +305,7 @@ function renderCommandCenter() {
           <span>Veröffentlicht</span>
           <strong>v0.2.2 – LichtwaldLog Local MVP</strong>
         </div>
-        <small>Private Einträge liegen unverschlüsselt und browserlokal im localStorage des aktuellen Browserprofils. Es gibt keine Cloud-Sicherung oder geräteübergreifende Synchronisierung; diese lokalen Daten liegen nicht in einem externen Syncpfad.</small>
+        <small>Deine Einträge bleiben unverschlüsselt in diesem Browserprofil. Es gibt keine Cloud-Sicherung, keine Synchronisierung zwischen Geräten und keine Provideranbindung.</small>
       </div>
     </section>
 
@@ -313,8 +313,8 @@ function renderCommandCenter() {
       <span class="milestone-icon" aria-hidden="true">→</span>
       <div>
         <span class="eyebrow">Nächster Projektschritt</span>
-        <h2 id="milestone-title">Browser-SyncTransport – Entscheidungs- und Vertragsslice</h2>
-        <p>Der nächste Slice entscheidet ausschließlich die Grenze des Browser-SyncTransports. Browser-End-to-End-Fluss, Betriebsgrenzen und optionale Provider folgen später getrennt.</p>
+        <h2 id="milestone-title">Betreuten Browsercheck unter Windows vorbereiten</h2>
+        <p>Vor dem Start klären wir, wie wir den Testbrowser eindeutig erkennen, stoppen oder betreut übergeben. Der vollständige syncTest im Browser steht noch aus.</p>
       </div>
       <span class="status status--next">Als Nächstes</span>
     </aside>

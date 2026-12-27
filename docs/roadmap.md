@@ -4,12 +4,104 @@
 
 | Feld | Wert |
 | --- | --- |
-| Projektphase | `v0.3.0 – ADR 0041 angenommen; isolierter Same-Origin-syncTest nicht umgesetzt; ADR 0040 vorgeschlagen; Ubuntu-CI ausstehend; Foundationbaseline 757/757 unverändert; overallGate FAIL; causeStatus CAUSE_NOT_PROVEN` |
-| Zielrelease | `v1.0.0 – Portfolio Release` |
-| Agenten-Scope | SyncAgent, DataAgent und TestAgent |
-| Historischer Adapterstand (2026-09-27) | ADR 0035, ADR 0036 und ADR 0037 bleiben unverändert angenommen. Der ausdrücklich beauftragte netzwerkfreie Adapter-/Testslice ist implementiert und frisch selbst geprüft: 1010/1010 Adaptertests, 757/757 Foundationtests, 1767/1767 gemeinsam und 3522/3522 in der seriellen Gesamtsuite. Die Bestandsregressionen bestehen mit 423/423, 466/466 und 735/735; Build: exakt 46 Module; Bundlecheck: Exit 0, driftfrei. Als Nächstes folgt ausschließlich ein separat zu beauftragender unabhängiger Implementierungsreview mit `gpt-daybreak-blue-latest`, Reasoning `xhigh`; danach entscheidet Jan über den manuellen Commit. Reale Diagnose, Writer und Persistenz bleiben geschlossen. |
-| Status | [ADR 0041](decisions/0041-isolated-local-same-origin-sync-test.md) ist seit Jans ausdrücklicher Annahme am 2026-10-26 entschieden, funktional aber nicht umgesetzt. Die begrenzte Freigabeausnahme ist keine Umsetzungs- oder Prüferlaubnis. Unabhängiger Dokumentreview der neuen Repositoryfassungen ausstehend; alter Diagnose- und Evidenzstatus unverändert. |
-| Letzte Aktualisierung | 2026-10-26 |
+| Letzte Veröffentlichung | [v0.2.2 – LichtwaldLog Local MVP](https://github.com/Varudan/goldendawn-os/releases/tag/v0.2.2) |
+| In Entwicklung | `v0.3.0 – Local SyncAgent and Transport Foundation` |
+| Stand | 25. Dezember 2026 · Basis [`ac1b807`](https://github.com/Varudan/goldendawn-os/commit/ac1b80767135a9699adb53163e4b87564f121042) nach PR #77 |
+| Zielrelease | `v1.0.0 – Portfolio Release` mit SyncAgent, DataAgent und TestAgent |
+
+## Weg zu v0.3.0
+
+**Ziel** ist ein nachweisbarer lokaler `syncTest`. Eine isolierte synthetische
+Prüfansicht soll über SyncService und Browsertransport den echten lokalen
+SyncAgent erreichen und dessen korrelierte Erfolgsantwort anzeigen.
+Derzeit synchronisiert das Dashboard keine Daten.
+
+### Was bereits belegt ist
+
+| Bereich | Nachweis und Grenze |
+| --- | --- |
+| Lokaler Kern | Der [HTTP-Test](../tests/localSyncGatewayHttpServer.test.js#L1496) erreicht über Gateway und Boundary den echten SyncAgent. Der [Browsertransport](../src/transports/browserSyncTransport.js) ist isoliert implementiert. Die Verbindung mit dem SyncService wurde mit [simulierten Antworten](../tests/browserSyncTransport.test.js#L5433) geprüft. |
+| Diagnose und Architektur | [PR #70](https://github.com/Varudan/goldendawn-os/pull/70) integrierte den netzwerkfreien Diagnoseadapter und die CI-Gruppierung. [PR #72](https://github.com/Varudan/goldendawn-os/pull/72) dokumentiert den unabhängigen Review der acht Fassungen zu ADR 0041 mit `PASS / COMPLETE`. ADR 0041 ist angenommen, ADR 0040 bleibt vorgeschlagen. |
+| Windows-Betrieb | PRs #73–#77 integrierten [Kontextkontrolle](node-cdp-context-control.md), [Startsperre](node-cdp-start-gate-owner.md), [Host](node-cdp-operator-host.md), [Sitzung](node-cdp-operator-session.md) und [Supervision](node-cdp-operator-supervision.md). [PR #77](https://github.com/Varudan/goldendawn-os/pull/77) belegt je 703/703 Tests mit simulierten Effekten unter Windows auf Node 20.19.0, 22.12.0 und 24.19.0. Die unabhängigen Reviews gelten jeweils für die geprüften Fassungen und Belege. |
+| Ubuntu-CI | [PR-Lauf #126](https://github.com/Varudan/goldendawn-os/actions/runs/44936876162) und [eigener main-Lauf #127](https://github.com/Varudan/goldendawn-os/actions/runs/44939618487) bestanden mit jeweils 15 Jobs. Der reale Windows-Betrieb bleibt ungeprüft. |
+
+### Offene Schritte und Abnahme
+
+1. **GD-OS-001 · Betriebsbereitschaft klären.** Den [Start- und Übergabeplan](#nächster-konkreter-schritt)
+   vervollständigen. Die Vorbereitung erteilt keine Startfreigabe.
+2. **Windows und CDP praktisch prüfen.** Nach gesonderter Freigabe den synthetischen
+   Dienst bereitstellen. Erst bei `READY` kann Jan genau einen Kontrolllauf
+   mit `about:blank` erlauben. Frischen Nichtdefault-Kontext, Target, Dokument,
+   Rückgabe und Abschluss der eigenen Ressourcen belegen. Nach `FINAL` die
+   Übernahme der Verantwortung, aktuelle Beobachtung und tatsächliches Ende
+   getrennt festhalten. Der Dienstnachlauf bleibt auf 120 Sekunden begrenzt.
+3. **Isolierten Produktpfad umsetzen.** Vor dem Servingzweig die Dokumentroute
+   und feste Assetliste festlegen. Prüfansicht und API teilen sich
+   `http://127.0.0.1:8787`. Das Gateway benötigt GET/HEAD für die zugelassenen
+   Assets. Das neue Fetchprofil verwendet `same-origin`, elf geordnete Felder
+   und erwartet `basic`. Der echte Agentenaufruf muss je Request beobachtbar
+   sein. Private Module, Browserbestände und Provider bleiben außerhalb.
+4. **Prüffassung und Nachweise binden.** Netzwerkfreie Tests, unabhängigen
+   Review und gesondert erlaubte lokale HTTP-Prüfungen abschließen. Für die
+   reale Produktprüfung Quellen, Assets, Konfiguration, Dienst, Fähigkeiten,
+   Fallplan, Zuständigkeiten und Fristen belegen. Tatsächliche Instanzkennungen
+   entstehen erst beim erlaubten Aufbau.
+5. **Isoliertes Produkt abnehmen.** Nach eigener Prüferlaubnis die positiven
+   und negativen Pflichtfälle im vorgesehenen Umfang abschließen. Für den
+   Erfolgsfall müssen der Agentenaufruf, die korrelierte Antwort,
+   `ok === true` und `syncResponse.success === true` zusammenpassen.
+   Gesamt-`PASS` verlangt zusätzlich alle fristgerechten Ressourcenabschlüsse.
+6. **Releaseumfang entscheiden.** Erst nach der isolierten Abnahme über die
+   Dashboard-Integration entscheiden. Dafür wären ein eigener Auftrag und
+   eine Browser-End-to-End-Abnahme nötig. Den beschlossenen Umfang, Paketversion,
+   Dokumentation, Tests, Build und CI am Releasekandidaten abgleichen.
+   Freigabe, Tag und Veröffentlichung bleiben bei Jan.
+
+[ADR 0041, Abschnitte 6–9](decisions/0041-isolated-local-same-origin-sync-test.md#64-allgemeine-startsperre)
+regelt die Nachweise. Ressourcen-`FAIL` oder Ressourcen-`UNPROVEN` sperrt
+weitere automatische Produktläufe bis zur gesonderten Klärung und Jans
+ausdrücklicher Aufhebung. SAC bleibt aktiv.
+
+Die [begrenzte Ausnahme](decisions/0041-isolated-local-same-origin-sync-test.md#82-angenommene-begrenzte-ausnahme)
+löst nur für diesen isolierten Produktpfad die alte Diagnose als Vorbedingung ab.
+Für die Diagnose bleiben `overallGate: FAIL`, `causeStatus: CAUSE_NOT_PROVEN`,
+fehlendes authentisches `A_obs`, `NOT_EVIDENCE` und `runtimeRecord:null` bestehen.
+
+### Voraussetzungen für spätere Providerentscheidungen
+
+[ADR 0023](decisions/0023-local-syncagent-before-optional-external-providers.md#verbindliche-implementierungsreihenfolge)
+gilt auch nach ADR 0041. Nach dem lokalen End-to-End-`syncTest` müssen die
+systemweiten Grenzen für Missbrauch, Parallelität, Zeit und Ressourcen
+festgelegt, umgesetzt und geprüft sein. **Erst danach** darf über einen
+lokalen oder externen Provider entschieden werden. Jeder Adapter erhält
+einen eigenen Umsetzungsschritt. Private Daten, weitere Aktionen, Tools und
+Nebenwirkungen erfordern neue Entscheidungen zu Vertrag, Identität,
+Berechtigung, Replay, Idempotenz und Datenschutz.
+
+### Entwicklungsprüfungen auf `main`
+
+Diese Befehle beziehen sich auf den Entwicklungsstand `ac1b807`.
+Für einen Checkout des Tags `v0.2.2` gelten die
+[Release-Befehle](../README.md#verify-the-v022-release).
+Die vollständige Testsuite auf `main` benötigt die VM-Moduloption für die
+Adaptertests, startet lokale Unterprozesse und nutzt HTTP über Loopback.
+
+```bash
+npm test -- --experimental-vm-modules --no-warnings --test-concurrency=1
+npm run bundle:n8n:check
+npm run build
+```
+
+Die Bundleprüfung vergleicht die erzeugten Dateien und das Manifest lokal
+ohne Zugriff auf einen n8n-Tenant. Für eine reale Browserprüfung gelten
+die gesonderten Freigaben aus ADR 0041.
+
+## Historische Zwischenstände
+
+Die folgenden datierten Abschnitte bis zu den [Roadmap-Prinzipien](#roadmap-prinzipien)
+bewahren den damaligen Stand. Ihre offenen Reviews und nächsten Schritte beziehen
+sich auf die jeweilige Fassung. Der heutige Arbeitsstand steht im
+[Weg zu v0.3.0](#weg-zu-v030).
 
 ## ADR-0041-Annahme des isolierten Same-Origin-syncTest / 2026-10-26
 
@@ -169,42 +261,9 @@ nicht starre Kalendertermine.
 - Jede Version liefert ein sichtbares und lokal überprüfbares Ergebnis.
 - Eine neue Phase beginnt erst, wenn die Abnahmekriterien der vorherigen Phase
   erfüllt sind.
-- Vor der nachstehenden Adapterfortsetzung stehen der separat beauftragte
-  unabhängige Dokumentreview der acht neuen Rohbytefassungen dieses
-  Load-/Hashabgleichs und bei Erfolg Jans manueller Dokumentationscommit. Erst
-  danach folgt ein neu gebundener, ausdrücklich beauftragter netzwerkfreier
-  Adapterimplementierungs- und Testslice.
-- Die aktuelle Implementierungsreihenfolge lautet: **ADR 0027 – beobachtbare
-  Browser-SyncTransport-Nachweisgrenzen ✅ → isolierte BrowserSyncTransport-
-  Implementierung und netzwerkfreie Unit-Tests ✅ → ADR 0028 – feste
-  Validator-Integritätsgrenze für v1 ✅ → transportlokale v1-Wire-Policy und
-  mutationswirksame Tests ✅ → ADR 0029 – geschlossenes Local Browser Runtime
-  Evidence Gate ✅ → einmaliger umgebungsgebundener Chrome-151-Nachweis
-  `FAIL` → ADR 0030 – passive Diagnosegrenze ✅ → ADR 0031 – korrigierte
-  Envelope- und Observation-Completion-Grenze ✅ → ADR 0032 – Capture-, Timing-
-  und Projection-Determinismusgrenze ✅ → ADR 0033 – Diagnostic Foundation
-  Effects Protocol Boundary ✅ → ADR 0034 – historische Grammar-, Derivation-
-  und Testability-Totalisierung ✅ → ADR 0035 – angenommene Pending-Join-
-  und Regressionstestbarkeitskorrektur ✅ → reine netzwerkfreie
-  Effects-as-Data-Diagnosefoundation ✅ →
-  ADR 0036 – nach R1–R4 korrigierte dokumentarische Adaptergrenze,
-  K2 im R1–R4-Dokumentationsscope geprüft, damals nicht annahmereif →
-  ADR 0037 – angenommene
-  Foundationentscheidung für synchrone `observationClosed()`-Notification ✅ →
-  getrennte Foundationimplementierung und Tests ✅ → gebundener unabhängiger
-  Implementierungsreview ✅ → Jans unveränderter Featurecommit ✅ → gesonderter
-  ADR-0036-Foundationabgleich dokumentiert ✅ → gebundener unabhängiger Dokumentreview
-  PASS abgeschlossen ✅ → ausdrückliche ADR-0036-Annahme durch Jan am 2026-09-12 ✅ →
-  Arraydescriptor-Korrektur samt gebundenem Review und Jans Korrekturcommit ✅ →
-  aktueller Load-/Hashabgleich dokumentiert → separater unabhängiger Dokumentreview →
-  bei Erfolg Jans manueller Dokumentationscommit → neu gebundene, ausdrücklich
-  beauftragte netzwerkfreie Adapterimplementierung und Tests →
-  gesondert autorisierter sichtbarer Diagnoselauf → nur
-  bei ausreichendem Befund eigener Produkt-ADR und eigener
-  Implementierungsslice → vollständig neuer ADR-0029-Lauf nur nach gesonderter
-  Autorisierung → getrennte Browserkomposition erst nach Gesamt-`PASS` →
-  getrennter lokaler End-to-End-`syncTest` → globale/systemweite Missbrauchs-, Parallelitäts-, Zeit- und
-  Ressourcenlimits → getrennte Providerentscheidungen**.
+- Der [Weg zu v0.3.0](#weg-zu-v030) führt die offene Produktabnahme getrennt
+  vom historischen Diagnosepfad. Code, Review, CI und praktische Prüfungen
+  belegen jeweils nur ihren eigenen Umfang.
 - Die Reihe `v0.2.x` ist bewusst lokalen GoldenDawn-OS-Modulen vorbehalten.
   `v0.3.0` bereitet die erste lokale prozessübergreifende Kommunikation mit dem
   Agentensystem zunächst mit einem transportneutralen Vertrag, einer
@@ -267,7 +326,7 @@ nicht starre Kalendertermine.
 | `v0.2.0` | Local Dashboard MVP | Command Center und PromptVault implementiert, geprüft und veröffentlicht | ✅ |
 | `v0.2.1` | LearningHub Local MVP | Vollständig geprüft und veröffentlicht | ✅ |
 | `v0.2.2` | LichtwaldLog Local MVP | Vollständig geprüft und veröffentlicht | ✅ |
-| `v0.3.0` | Local SyncAgent and Transport Foundation | netzwerkfreier ADR-0036-Adapter und Tests implementiert und selbst geprüft; unabhängiger Implementierungsreview ausstehend. Der ausdrücklich beauftragte netzwerkfreie Adapter-/Testslice ist implementiert und frisch selbst geprüft: 1010/1010 Adaptertests, 757/757 Foundationtests, 1767/1767 gemeinsam und 3522/3522 in der seriellen Gesamtsuite. Die Bestandsregressionen bestehen mit 423/423, 466/466 und 735/735; Build: exakt 46 Module; Bundlecheck: Exit 0, driftfrei. ADR 0035, ADR 0036 und ADR 0037 sowie die geschützte Foundation bleiben unverändert. Foundation und Testkopien bleiben `NOT_EVIDENCE`, die Testfinalisierung liefert `runtimeRecord:null`. Authentisches Runtime-`A_obs`, Diagnoselauf, Browserkomposition, Browser-E2E, Writer und Persistenz sind weder nachgewiesen noch autorisiert. `overallGate: FAIL` und `causeStatus: CAUSE_NOT_PROVEN` bleiben unverändert. Als Nächstes folgt ausschließlich ein separat zu beauftragender unabhängiger Implementierungsreview mit `gpt-daybreak-blue-latest`, Reasoning `xhigh`; danach entscheidet Jan über den manuellen Commit. | 🟡 |
+| `v0.3.0` | Local SyncAgent and Transport Foundation | [Lokaler Kern und Betriebswerkzeuge integriert, reale CDP-Prüfung und isolierter Same-Origin-Pfad offen](#weg-zu-v030) | 🟡 |
 | `v0.4.0` | DataAgent and Airtable Integration | Kontrollierter Airtable-Lese- und Schreibfluss | ⬜ |
 | `v0.5.0` | TestAgent and Learning Tests | Lerntests erstellen, bewerten und speichern | ⬜ |
 | `v0.6.0` | Multi-Agent Integration | Stabiler End-to-End-Fluss und Demo-Trennung | ⬜ |
@@ -814,8 +873,12 @@ eine spätere Phase geplant.
 
 ### Aktueller Stand
 
-`v0.3.0` ist **in Arbeit – netzwerkfreier ADR-0036-Adapter und Tests implementiert und selbst geprüft; unabhängiger Implementierungsreview ausstehend**. Der ausdrücklich beauftragte netzwerkfreie Adapter-/Testslice ist implementiert und frisch selbst geprüft: 1010/1010 Adaptertests, 757/757 Foundationtests, 1767/1767 gemeinsam und 3522/3522 in der seriellen Gesamtsuite. Die Bestandsregressionen bestehen mit 423/423, 466/466 und 735/735; Build: exakt 46 Module; Bundlecheck: Exit 0, driftfrei.
-Als Nächstes folgt ausschließlich ein separat zu beauftragender unabhängiger Implementierungsreview mit `gpt-daybreak-blue-latest`, Reasoning `xhigh`; danach entscheidet Jan über den manuellen Commit.
+Der [Weg zu v0.3.0](#weg-zu-v030) fasst die aktuelle Reihenfolge und die
+offenen Freigaben zusammen. Die folgenden Einzelstände dokumentieren den
+jeweiligen damaligen Entwicklungs- und Prüfumfang. Aussagen zu ausstehenden
+Schritten gelten im Kontext der damaligen Fassung.
+
+### Bisherige Grundlagen und Diagnosegeschichte
 
 Die SyncContract Foundation für Version `1.0`, die Aktion
 `syncTest` und den Handler `SyncAgent`, die asynchrone SyncService Foundation,
@@ -2844,14 +2907,14 @@ aktuellen Anforderungen mehr.
 
 ### Verbindliche Slice-Reihenfolge innerhalb von v0.3.0
 
-Für den isolierten lokalen providerfreien Same-Origin-syncTest gilt seit
-2026-10-26 ausschließlich die begrenzte Ausnahme aus
-[ADR 0041, Abschnitt 8.2](decisions/0041-isolated-local-same-origin-sync-test.md#82-angenommene-begrenzte-ausnahme).
-Sie ersetzt für diesen Produktumfang die vorgelagerte alte Diagnose-/Runtime-
-Reihenfolge durch den angenommenen engeren Vertrag. Umsetzung und jede
-Prüfebene benötigen weiterhin ihren eigenen Auftrag. Die folgende alte
-Diagnosereihenfolge und deren offene Nachweise bleiben für den Diagnosepfad
-erhalten; Anwendungskomposition und produktive Nutzung sind nicht freigegeben.
+Für die isolierte lokale, providerfreie Same-Origin-Komposition unter Windows
+und ihre gesondert erlaubte Prüfung ersetzt
+[ADR 0041, Abschnitt 8.2](decisions/0041-isolated-local-same-origin-sync-test.md#82-angenommene-begrenzte-ausnahme)
+seit dem 26.10.2026 ausschließlich die dort genannten Diagnosevoraussetzungen.
+Die alte Diagnose bleibt offen. Umsetzung und jede Prüfebene benötigen ihren
+eigenen Auftrag. Anwendungskomposition und produktive Nutzung bleiben gesperrt.
+Die [allgemeinen Betriebs- und Freigabegrenzen](#voraussetzungen-für-spätere-providerentscheidungen)
+in den Schritten 27–30 dieser Liste bleiben verbindlich.
 
 1. ✅ **ADR 0023 – lokaler SyncAgent, optionale Provider:** neue Zieltopologie,
    Vertrauenszonen, Providerrolle und Reihenfolge entschieden; ADR 0002 und ADR
@@ -2947,7 +3010,7 @@ erhalten; Anwendungskomposition und produktive Nutzung sind nicht freigegeben.
     geprüft und durch Jan unverändert committet. Der damalige Foundationabgleich ist
     dokumentiert; sein unabhängiger Dokumentreview ist mit gebundenem PASS
     abgeschlossen. Jan hat ADR 0036 anschließend am 2026-09-12 ausdrücklich
-    angenommen; die Adaptergrenze ist entschieden, nicht implementiert.
+    angenommen. Die Umsetzung folgte getrennt in Schritt 19.
 17. ✅ **ADR 0037 – angenommene Foundationentscheidung:** die synchrone
     argumentlose `observationClosed()`-Notification unmittelbar nach `O0`
     einschließlich Referenz-, Fehler-, Reentranz- und Testzugang ist
@@ -2958,9 +3021,12 @@ erhalten; Anwendungskomposition und produktive Nutzung sind nicht freigegeben.
     implementiert und geprüft; 595/595 fokussierte und 2350/2350 Gesamttests.
     Der gebundene unabhängige Daybreak-xhigh-Implementierungsreview und Jans
     unveränderter Featurecommit sind abgeschlossen.
-19. 🟡 **Getrennte netzwerkfreie Adapterimplementierung und Tests:**
-    Der ausdrücklich beauftragte netzwerkfreie Adapter-/Testslice ist implementiert und frisch selbst geprüft: 1010/1010 Adaptertests, 757/757 Foundationtests, 1767/1767 gemeinsam und 3522/3522 in der seriellen Gesamtsuite. Die Bestandsregressionen bestehen mit 423/423, 466/466 und 735/735; Build: exakt 46 Module; Bundlecheck: Exit 0, driftfrei.
-    Als Nächstes folgt ausschließlich ein separat zu beauftragender unabhängiger Implementierungsreview mit `gpt-daybreak-blue-latest`, Reasoning `xhigh`; danach entscheidet Jan über den manuellen Commit.
+19. ✅ **Netzwerkfreie Adapterimplementierung und Tests.** Übernommen mit
+    [PR #70](https://github.com/Varudan/goldendawn-os/pull/70) nach erfolgreicher
+    Ubuntu-CI einschließlich der sechs Adaptergruppen je Node-Version.
+    Die abschließende Testfixture-Korrektur erhielt laut PR keinen weiteren
+    formalen unabhängigen Review. Schritte 20–26 beschreiben den bisherigen
+    Diagnosepfad. Für den isolierten Produktumfang gilt die Ausnahme oben.
 20. ⬜ **Separate Laufautorisierung:** erst danach Zielbrowser, `T_replay`,
     Observer, höchstens einen Transportstimulus, Benutzerinteraktion und Cleanup
     ausdrücklich autorisieren.
@@ -3308,9 +3374,24 @@ Versionsnummer zugeordnet.
 
 ## Nächster konkreter Schritt
 
-Der ausdrücklich beauftragte netzwerkfreie Adapter-/Testslice ist implementiert und frisch selbst geprüft: 1010/1010 Adaptertests, 757/757 Foundationtests, 1767/1767 gemeinsam und 3522/3522 in der seriellen Gesamtsuite. Die Bestandsregressionen bestehen mit 423/423, 466/466 und 735/735; Build: exakt 46 Module; Bundlecheck: Exit 0, driftfrei.
+**GD-OS-001 · Vorbereitung der ersten betreuten Windows-/CDP-Fähigkeitsprüfung**
 
-Als Nächstes folgt ausschließlich ein separat zu beauftragender unabhängiger Implementierungsreview mit `gpt-daybreak-blue-latest`, Reasoning `xhigh`; danach entscheidet Jan über den manuellen Commit.
+- Chrome-Datei und Hash, Windows, Node mit nativem WebSocket, PowerShell,
+  Fensterhelfer und verwendete Quellen einschließlich Supervision erfassen.
+- Synthetisches Profil, Betriebsablage, Zugriffsrechte, Sessionarchiv und
+  Journal zuordnen. Erst- oder Wiederanlauf einschließlich Sperrlage klären.
+- Jans Entscheidung zu Browser-Hintergrundverkehr oder bestätigtem externem
+  Schutz belegen. Den Stoppweg, die ausdrückliche Übernahme eines eindeutig
+  zugeordneten Dienstes und die äußere Betreuung bei Beobachtungsverlust
+  festhalten. Auch zwei übereinstimmende Fensterabfragen liefern nur einen
+  Kandidaten. `closeRecommendation:false` bleibt maßgeblich.
+
+Der Plan ist **abnahmefähig**, wenn eine unabhängige Person aus den Quellen und
+dem Status jeder Voraussetzung dieselbe GO-/NO-GO-Einschätzung ableiten kann. Jede offene
+Pflichtbedingung führt zu NO-GO. Auch bei GO erfordert der Versuch einen
+eigenen Auftrag. Der [weitere Ablauf](#weg-zu-v030) bleibt davon getrennt.
+
+## Historische Entwicklung bis zum Diagnoseadapter
 
 Die nachstehende Entwicklungsgeschichte behält ihre historischen Test- und Freigabebindungen.
 
