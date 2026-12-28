@@ -8,6 +8,19 @@ Release.
 
 ## Unveröffentlicht – v0.3.0 in Entwicklung
 
+### GD-OS-002 · Historischer Frontendvergleich im Adaptertest · 27.12.2026
+
+Der virtuelle R0-Replay-Test prüft den aktuellen Frontendstand separat auf
+die Abweichung bei Operand 8 aus ADR 0033 (`mismatch`, `DIVERGED`,
+`NOT_EVIDENCE`). Für den historischen Vergleich mit allen 59 Zeilen und die
+zugehörigen Mutanten verwendet er die ursprünglichen Bytes von `src/main.js`
+aus `8001cc7`. Alle übrigen Frontenddateien müssen zusammen mit diesen Bytes
+weiterhin den vollständigen historischen Manifestwert ergeben.
+
+Die Quell- und Planbindung nach ADR 0038 umfasst die geänderten Testhelfer.
+Ein zusätzlicher Gruppierungstest prüft den Rückvergleich mit `58e84f5`.
+Produktionsadapter, Dashboard und historische Referenzwerte bleiben unverändert.
+
 ### GD-OS-002 · Projektstand und Dashboard · 25.12.2026
 
 Die [README](README.md) beschreibt den Einstieg in das veröffentlichte

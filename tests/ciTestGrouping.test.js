@@ -305,6 +305,33 @@ test('CI grouping metadata preserves all baseline registrations and indivisible 
   }
 });
 
+test('R0 fixture split preserves the pre-split adapter source outside the two edits and every registration', async () => {
+  const source = await readFile(new URL('./browserSyncTransportRuntimeDiagnosticAdapter.test.js', import.meta.url), 'utf8');
+  const plan = await discoverAdapterPlan();
+  const baseline = verifyAdapterBaseline(source);
+  assert.deepEqual(plan.baseline, baseline);
+  const altered = source.replace("assert.equal(row.result, 'mismatch')", "assert.equal(row.result, 'unproven')");
+  assert.throws(() => verifyAdapterBaseline(altered), /adapter baseline assertions or fixtures changed/);
+
+  // Only for the comparison with 58e84f5. The live checks above cover the
+  // entire new helper and oracle before reversing the two R0 edits here.
+  const current = reconstructAdapterBaseline(source);
+  const start = current.indexOf('  // ADR 0033 row 8 covers the entire frontend.');
+  const end = current.indexOf('    let imported = false, result, rawProof = null', start);
+  assert.ok(start >= 0 && end > start);
+  const previous = current.slice(0, start)
+    + "  async function full({ mutation = null, entry = 'owner', scenario = 'capture-cap' } = {}) {\n"
+    + '    const sourcePlan = createAdapterSourceFixturePlan(await files())\n'
+    + current.slice(end).replace('checkCurrentFrontend().then(freshControl)',
+      'full().then(result => { completed(result); return result })');
+  const sha256 = digest(previous);
+  assert.equal(Buffer.byteLength(previous), 463641);
+  assert.equal(sha256, 'cf8cd3802e2ae2904f6743a5c3ad7535b1dcd2d11029a1dbb59b19d8e704f6c7');
+  const prior = { ...baseline, byteLength: 463641, sha256, reconstructedSha256: sha256 };
+  assert.equal(digest(JSON.stringify({ ...plan, baseline: prior })),
+    '1ec700dba82e0e93aa60c01968b717434fa22d4dd51e25d3cc4a0da576dc09a6');
+});
+
 test('CI grouping rejects a family marker change hidden by baseline reconstruction', async () => {
   const source = await readFile(new URL('./browserSyncTransportRuntimeDiagnosticAdapter.test.js', import.meta.url), 'utf8');
   const marker = "g36CaseTest('L728', 'registerAdapterHarnessBaselineTests',";

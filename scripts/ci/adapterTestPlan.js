@@ -7,14 +7,16 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 // ADR 0038: this module describes only the existing adapter test registrations.
 // It never imports production capabilities or executes a test callback in plan mode.
 export const ADAPTER_GROUPS = Object.freeze(['source', 'parser', 'record', 'boundary', 'lifecycle', 'timing'])
+// GD-OS-002 F03 binds the R0 fixture split and drift oracle. The grouping
+// tests also verify the pre-split source and plan, including all case bodies.
 export const ADAPTER_BASELINE = Object.freeze({
-  byteLength: 463641,
-  sha256: 'cf8cd3802e2ae2904f6743a5c3ad7535b1dcd2d11029a1dbb59b19d8e704f6c7',
+  byteLength: 466145,
+  sha256: '081da30b3ae105c3c8fc63cf06edacf63e341f7d4a77718fb375c06765dd74f4',
   cases: 1010,
   distinctNames: 1000,
 })
 export const ADAPTER_PLAN_BASELINE = Object.freeze({
-  sha256: '1ec700dba82e0e93aa60c01968b717434fa22d4dd51e25d3cc4a0da576dc09a6',
+  sha256: '2bb40aa99d06c04dbce5fe8149e747af7785666c41f373704622eb965900e2a8',
   cases: 1010,
   groupCases: Object.freeze({ source: 193, parser: 122, record: 222, boundary: 318, lifecycle: 102, timing: 53 }),
   additionalVariants: 1312,
