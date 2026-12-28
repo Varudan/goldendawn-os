@@ -6,7 +6,68 @@ Zusicherung einer strikt semantischen Versionierung. Ein Eintrag allein
 behauptet weder einen veröffentlichten Git-Tag noch ein veröffentlichtes
 Release.
 
-## Unveröffentlicht – v0.3.0 in Arbeit – ADR 0041 angenommen; Same-Origin-syncTest nicht umgesetzt; Ubuntu-CI offen; Runtimegate FAIL
+## Unveröffentlicht – v0.3.0 in Entwicklung
+
+### GD-OS-002 · Historischer Frontendvergleich im Adaptertest · 27.12.2026
+
+Der virtuelle R0-Replay-Test prüft den aktuellen Frontendstand separat auf
+die Abweichung bei Operand 8 aus ADR 0033 (`mismatch`, `DIVERGED`,
+`NOT_EVIDENCE`). Für den historischen Vergleich mit allen 59 Zeilen und die
+zugehörigen Mutanten verwendet er die ursprünglichen Bytes von `src/main.js`
+aus `8001cc7`. Alle übrigen Frontenddateien müssen zusammen mit diesen Bytes
+weiterhin den vollständigen historischen Manifestwert ergeben.
+
+Die Quell- und Planbindung nach ADR 0038 umfasst die geänderten Testhelfer.
+Ein zusätzlicher Gruppierungstest prüft den Rückvergleich mit `58e84f5`.
+Produktionsadapter, Dashboard und historische Referenzwerte bleiben unverändert.
+
+### GD-OS-002 · Projektstand und Dashboard · 25.12.2026
+
+Die [README](README.md) beschreibt den Einstieg in das veröffentlichte
+[v0.2.2](https://github.com/Varudan/goldendawn-os/releases/tag/v0.2.2).
+Das Command Center unterscheidet den lokal geprüften Gateway-/Agentenpfad,
+den separat geprüften Browsertransport und die offene Browserabnahme.
+Der zugehörige Kompositionstest prüft diese Aussagen und die Trennung
+von der lokalen Datenhaltung. Die [Roadmap](docs/roadmap.md#weg-zu-v030)
+führt zu den aktuellen Nachweisen und den nächsten Entscheidungen.
+
+Die Paketversion bleibt `0.2.2`. Transport, Gateway, Diagnosewerkzeuge,
+generierte Artefakte und angenommene ADRs bleiben unverändert. Die geänderte
+`src/main.js` hat andere Quellbytes. Historische Manifestwerte sowie frühere
+Testergebnisse, Reviews und CI-Läufe bleiben an ihre Originalfassungen gebunden.
+
+Der lokale statische Sicherheitsreview vom 25.12.2026 für `ac1b807` meldete
+keine bestätigten Befunde und acht zurückgestellte Prüfpunkte. Offen bleiben
+unter anderem Umgebungsrechte, reale Betriebsbedingungen und externe
+n8n-Grenzen. Der isolierte Produktpfad schließt n8n aus. Für diesen Stand
+liegt keine Freigabe für einen realen Browser- oder Produktlauf vor.
+
+### Nachweise bis PR 77
+
+| Übernahme | Beleg und Reichweite |
+| --- | --- |
+| [#70](https://github.com/Varudan/goldendawn-os/pull/70) und [#71](https://github.com/Varudan/goldendawn-os/pull/71) | Diagnoseadapter, sechs serielle Testgruppen je Node-Version und erfolgreiche [Ubuntu-CI](https://github.com/Varudan/goldendawn-os/actions/runs/37203846881). Für die letzte Fixturekorrektur gab es keinen weiteren formalen Review. Der manuelle Commit-Prüfweg gilt nur für nachweislich unveränderte Prüffassungen. |
+| [#72](https://github.com/Varudan/goldendawn-os/pull/72) | ADR 0040 als Vorschlag und ADR 0041 als angenommene Entscheidung dokumentiert. Unabhängiger Dokumentreview der acht gebundenen ADR-0041-Fassungen mit `PASS / COMPLETE`. |
+| [#73](https://github.com/Varudan/goldendawn-os/pull/73), [#74](https://github.com/Varudan/goldendawn-os/pull/74) und [#75](https://github.com/Varudan/goldendawn-os/pull/75) | Kontextkontrolle, gemeinsamer Startsperren-Owner und Betriebshost mit gezielt geprüften Korrekturen. |
+| [#76](https://github.com/Varudan/goldendawn-os/pull/76) und [#77](https://github.com/Varudan/goldendawn-os/pull/77) | Operatorsitzung und begrenzte Supervision. Der letzte gezielte P2-Re-Review schloss mit `PASS / COMPLETE`. Die fünf Windows-Suiten bestanden mit simulierten Effekten je 703/703 auf Node 20.19.0, 22.12.0 und 24.19.0. Der Build umfasste 46 Module. |
+
+[PR-CI #126](https://github.com/Varudan/goldendawn-os/actions/runs/44936876162)
+auf `df43927` und [main-CI #127](https://github.com/Varudan/goldendawn-os/actions/runs/44939618487)
+auf dem Squash-Commit [`ac1b807`](https://github.com/Varudan/goldendawn-os/commit/ac1b80767135a9699adb53163e4b87564f121042)
+bestanden jeweils mit 15 Jobs. Für `ac1b807` weisen die Jobprotokolle von
+[Node 20.19.0](https://github.com/Varudan/goldendawn-os/actions/runs/44939618487/job/136953717205)
+und [Node 22.12.0](https://github.com/Varudan/goldendawn-os/actions/runs/44939618487/job/136953717420)
+jeweils 3.330 bestandene Tests außerhalb der Adaptergruppen aus. Die
+[Aggregation](https://github.com/Varudan/goldendawn-os/actions/runs/44939618487/job/136957818701)
+bestätigt je Node-Version 1.010 Adapterfälle mit 2.322 Nachweispunkten.
+Zum Lesen der Protokolle kann eine GitHub-Anmeldung erforderlich sein.
+Die CI bestätigt den lokalen HTTP-Pfad bis zum echten SyncAgent.
+Die Windows-/CDP-Fähigkeitsprüfung bleibt offen.
+
+Der alte Diagnosebefund bleibt `overallGate: FAIL` mit
+`causeStatus: CAUSE_NOT_PROVEN`. Ein authentisches `A_obs` fehlt weiterhin.
+`NOT_EVIDENCE`, `runtimeRecord:null` und die SAC-Vorgabe bleiben bestehen.
+Die folgenden Einträge beschreiben jeweils den damaligen Stand.
 
 ### ADR-0041-Annahme des isolierten Same-Origin-syncTest / 2026-10-26
 

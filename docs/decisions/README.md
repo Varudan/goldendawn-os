@@ -6,6 +6,25 @@ Konsequenzen und Bedingungen für eine spätere Neubewertung.
 
 ## Entscheidungsübersicht
 
+### Stand am 25.12.2026
+
+| Entscheidung | Stand und Wirkung |
+| --- | --- |
+| [ADR 0036](0036-browser-sync-transport-runtime-diagnostic-adapter-boundary.md), [0038](0038-isolated-ci-test-grouping-for-diagnostic-adapter.md) und [0039](0039-bounded-adapter-ci-job-timeout.md) | Diagnoseadapter, isolierte Testgruppen und Zeitlimit sind mit [PR #70](https://github.com/Varudan/goldendawn-os/pull/70) übernommen. Die erfolgreiche CI beantwortet die alte Diagnosefrage nicht. |
+| [ADR 0040](0040-native-windows-diagnostic-resource-helper.md) | Vorschlag für die Windows-Diagnose. Keine Annahme oder Ausführungsfreigabe. |
+| [ADR 0041](0041-isolated-local-same-origin-sync-test.md) | Angenommen. [PR #72](https://github.com/Varudan/goldendawn-os/pull/72) dokumentiert den abgeschlossenen unabhängigen Dokumentreview der acht gebundenen Fassungen. Die im ADR noch angekündigte Prüfung ist damit für jene Fassungen erledigt. |
+
+Die [Betriebswerkzeuge bis PR #77](../../CHANGELOG.md#nachweise-bis-pr-77)
+bereiten die Windows-Fähigkeitsprüfung vor. Die reale Prüfung und der
+isolierte Same-Origin-`syncTest` stehen aus. Die [Roadmap](../roadmap.md#weg-zu-v030)
+trennt diese Nachweise von der späteren Entscheidung über das Dashboard.
+
+## Historische Entscheidungsstände
+
+Die folgenden Einträge und die angenommenen ADRs dokumentieren den jeweiligen
+Entscheidungszeitpunkt. Ihre Aussagen über damals ausstehende Arbeiten bleiben
+zur Einordnung der ursprünglichen Prüfungen erhalten.
+
 ### ADR-0041-Annahme des isolierten Same-Origin-syncTest / 2026-10-26
 
 [ADR 0041](0041-isolated-local-same-origin-sync-test.md) dokumentiert Jans
@@ -233,6 +252,8 @@ Die folgenden bisherigen 595er-/2350er-Nachweise, Reviews und Hashbindungen
 dokumentieren ihre damaligen Bytes; sie sind kein Review oder neuer
 Load-/Hashabgleich für diese Korrektur.
 
+## Verzeichnis der ADRs
+
 | ADR | Entscheidung | Status |
 | --- | --- | --- |
 | [0001](0001-vite-vanilla-js.md) | Vite und Vanilla JavaScript als Frontend-Grundlage | Angenommen |
@@ -274,7 +295,10 @@ Load-/Hashabgleich für diese Korrektur.
 | [0037](0037-browser-sync-transport-diagnostic-foundation-observation-close-notification.md) | BrowserSyncTransport Diagnostic Foundation Observation-Close Notification | Angenommen |
 | [0038](0038-isolated-ci-test-grouping-for-diagnostic-adapter.md) | Isolierte CI-Testgruppierung der ADR-0036-Adaptersuite | Angenommen – 2026-09-28 |
 | [0039](0039-bounded-adapter-ci-job-timeout.md) | Begrenzte Anhebung des Adapter-CI-Joblimits | Angenommen – 2026-10-04, ausdrücklich durch Jan |
-| [0041](0041-isolated-local-same-origin-sync-test.md) | Isolierter lokaler Same-Origin-syncTest mit eigenem Browserbetriebs-, Ressourcen- und Abnahmevertrag | Angenommen – 2026-10-26, ausdrücklich durch Jan; nicht umgesetzt |
+| [0040](0040-native-windows-diagnostic-resource-helper.md) | Nativer Windows-Diagnosehost | Vorgeschlagen |
+| [0041](0041-isolated-local-same-origin-sync-test.md) | Isolierter lokaler Same-Origin-syncTest mit eigenem Browserbetriebs-, Ressourcen- und Abnahmevertrag | Angenommen am 26.10.2026. Betriebswerkzeuge vorhanden, isolierter Produktpfad offen. |
+
+## Historische Prüfvermerke
 
 Der unabhängige Astra-Review hat die R1–R4-Dokumentkorrektur von ADR 0036
 im eng begrenzten Dokumentationsscope mit PASS abgeschlossen. Er gilt nur für

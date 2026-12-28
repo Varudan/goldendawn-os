@@ -19,7 +19,37 @@ gleichwertige Ziele.
 
 ## Aktuelle Projektphase
 
-Aktueller Stand: `v0.3.0 – ADR 0041 angenommen; isolierter Same-Origin-syncTest nicht umgesetzt; ADR 0040 vorgeschlagen; Ubuntu-CI ausstehend; Foundationbaseline 757/757 unverändert; overallGate FAIL; causeStatus CAUSE_NOT_PROVEN`
+**Stand 25.12.2026 · Letztes Release v0.2.2 · v0.3.0 in Entwicklung.**
+Technische Basis ist [PR #77](https://github.com/Varudan/goldendawn-os/pull/77)
+auf `main` (`ac1b807`). Die [Roadmap](docs/roadmap.md#weg-zu-v030) zeigt
+die offenen Schritte. Die [Nachweise](CHANGELOG.md#nachweise-bis-pr-77)
+gelten für die dort bezeichneten Fassungen.
+
+- Der lokale Gateway-/SyncAgent-Pfad beantwortet den synthetischen
+  `syncTest`. Der Browsertransport ist isoliert implementiert. Das Dashboard
+  bleibt lokal und ist nicht mit dem Agenten verbunden.
+- Diagnoseadapter und CI-Gruppierung sind übernommen. Die Ubuntu-CI für PR #77
+  und die eigene CI für den Squash-Commit sind abgeschlossen. Kontrolle,
+  Startsperren-Owner, Host, Session und Supervision sind implementiert und
+  mit simulierten Effekten geprüft. Reale Windows-/CDP-Fähigkeiten sind offen.
+- Als Nächstes steht die Vorbereitung der getrennt zu erlaubenden
+  Fähigkeitsprüfung an. [Session](docs/node-cdp-operator-session.md) und
+  [Supervision](docs/node-cdp-operator-supervision.md) beschreiben den
+  Bedienweg. Eine Übernahme belegt keinen Ressourcenabschluss.
+- [ADR 0041](docs/decisions/0041-isolated-local-same-origin-sync-test.md)
+  ist angenommen und auf Dokumentebene geprüft. Isolierte Prüfansicht,
+  Asset-Serving und Same-Origin-Profil fehlen. Umsetzung, Prüfungen und
+  Anwendungskomposition bleiben getrennte Entscheidungen. Ressourcen-FAIL
+  oder -UNPROVEN sperrt weitere automatische Produktläufe nach §6.4.
+- SAC bleibt aktiv. ADR 0040 bleibt vorgeschlagen. Für die alte Diagnose
+  gelten weiterhin `overallGate: FAIL`, `causeStatus: CAUSE_NOT_PROVEN`,
+  fehlendes authentisches `A_obs`, `NOT_EVIDENCE` und `runtimeRecord:null`.
+
+## Historische Arbeitsstände
+
+Die folgenden datierten Einträge bis zur verbindlichen Entwicklungsreihenfolge
+beschreiben ihren jeweiligen Prüfzeitpunkt. Frühere Angaben zum nächsten
+Schritt oder zu damals offenen Reviews sind keine aktuellen Arbeitsaufträge.
 
 ### ADR-0041-Annahme des isolierten Same-Origin-syncTest / 2026-10-26
 
@@ -1308,21 +1338,20 @@ Nicht Bestandteil des veröffentlichten `v0.2.0` waren:
 
 ## Verbindliche Entwicklungsreihenfolge
 
-Für den isolierten lokalen providerfreien Same-Origin-syncTest gilt seit
-2026-10-26 ausschließlich die begrenzte Ausnahme aus
-[ADR 0041, Abschnitt 8.2](docs/decisions/0041-isolated-local-same-origin-sync-test.md#82-angenommene-begrenzte-ausnahme).
-Sie ersetzt für diesen Produktumfang die vorgelagerte alte Diagnose-/Runtime-
-Reihenfolge durch den angenommenen engeren Vertrag. Umsetzung und jede
-Prüfebene benötigen weiterhin ihren eigenen Auftrag. Die folgende alte
-Diagnosereihenfolge und deren offene Nachweise bleiben für den Diagnosepfad
-erhalten; Anwendungskomposition und produktive Nutzung sind nicht freigegeben.
+Seit dem 26.10.2026 gilt die begrenzte Ausnahme aus
+[ADR 0041, Abschnitt 8.2](docs/decisions/0041-isolated-local-same-origin-sync-test.md#82-angenommene-begrenzte-ausnahme)
+ausschließlich für die isolierte, lokale und providerfreie
+Same-Origin-Komposition des synthetischen `syncTest` unter Windows und ihre gesondert
+erlaubte Prüfung. Nur für diesen Umfang ersetzt der engere Betriebs- und
+Abnahmevertrag die dort genannten alten Diagnosevoraussetzungen. Die
+Diagnose selbst bleibt offen. Umsetzung und jede Prüfebene benötigen einen
+eigenen Auftrag. Private Fachmodule, Anwendungskomposition und produktive
+Nutzung sind von der Ausnahme ausgeschlossen.
 
-Korrekturreview und Jans unveränderter Korrekturcommit sind abgeschlossen;
-der ADR-0036-Load-/Hashabgleich ist dokumentiert. Vor der unten beschriebenen
-Adapterfortsetzung stehen ausschließlich der separat beauftragte unabhängige
-Dokumentreview der acht neuen Rohbytefassungen und bei Erfolg Jans manueller
-Dokumentationscommit. Erst danach folgt ein neu gebundener, ausdrücklich
-beauftragter netzwerkfreier Adapterimplementierungs- und Testslice.
+Der netzwerkfreie Adapter wurde mit
+[PR #70](https://github.com/Varudan/goldendawn-os/pull/70) übernommen.
+Der offene Betriebsnachweis für den isolierten Produktpfad folgt
+[ADR 0041 §§8–9](docs/decisions/0041-isolated-local-same-origin-sync-test.md#8-status-und-getrennte-freigabezeitpunkte).
 
 Halte diese Reihenfolge der Hauptmeilensteine ein:
 
@@ -1342,7 +1371,12 @@ eigenen Entscheidungen. Zusätzliche Unterversionen dürfen zwischen den
 Hauptmeilensteinen liegen, dürfen deren Reihenfolge und Architekturgrenzen aber
 nicht verändern.
 
-Innerhalb dieses Pfads gilt verbindlich folgende Implementierungsreihenfolge:
+Die folgende Implementierungsreihenfolge bleibt verbindlich. Die
+Adapterimplementierung ist abgeschlossen. Die Ausnahme aus ADR 0041
+ändert nichts an den **Schritten 28–31**. Nach dem lokalen
+End-to-End-`syncTest` sind die systemweiten Betriebsgrenzen umzusetzen und zu prüfen,
+bevor über einen Provider entschieden wird. Die getrennten Adapter und
+die weiteren Entscheidungen nach Schritt 31 bleiben erforderlich.
 
 1. ADR 0023 entscheidet „lokaler SyncAgent, optionale Provider“;
 2. ein vollständig lokaler, modellfreier und importinaktiver SyncAgent-Kern
@@ -1438,7 +1472,7 @@ Innerhalb dieses Pfads gilt verbindlich folgende Implementierungsreihenfolge:
     neuen Contract-, Identitäts-, Berechtigungs-, Replay-, Idempotenz- und
     Datenschutzentscheidungen.
 
-Die Schritte 1 bis 9 sind mit ADR 0023, ADR 0024, der Implementierung von ADR
+**Historischer Zwischenstand vor PR #70.** Die Schritte 1 bis 9 sind mit ADR 0023, ADR 0024, der Implementierung von ADR
 0025, der Annahme von ADR 0026, ihrer formalen Ersetzung durch ADR 0027, der
 isolierten BrowserSyncTransport-Implementierung samt netzwerkfreier
 mutationswirksamer Unit-Suite, der Annahme von ADR 0028 sowie der
@@ -1678,12 +1712,10 @@ implementiert, unabhängig mit gebundenem PASS geprüft und durch Jan unverände
 committet. Der Foundationabgleich ist dokumentiert; der unabhängige Dokumentreview
 seiner gebundenen Vorannahmefassung ist mit PASS abgeschlossen. Die danach
 korrigierte Foundation besitzt die aktive 757/757-Baseline; Korrekturreview und
-Jans Commit sind abgeschlossen. Vor Adapterimplementierung und Adaptertests
-stehen der separat beauftragte unabhängige Dokumentreview des jetzigen
-Load-/Hashabgleichs und bei Erfolg Jans manueller Dokumentationscommit;
-erst danach ist ein neu gebundener ausdrücklicher Adapterauftrag vorgesehen.
-Browserkomposition und Browser-End-to-End-`syncTest` bleiben bis zu einem
-späteren vollständig neuen ADR-0029-Gesamt-`PASS` gesperrt.
+Jans Commit sind abgeschlossen. Der netzwerkfreie Adapter samt Tests wurde
+mit PR #70 übernommen. Die alte Diagnose bleibt gesperrt. Für den isolierten
+lokalen Same-Origin-`syncTest` gilt ausschließlich die begrenzte Ausnahme
+nach ADR 0041 §8.2. Die Anwendungskomposition ist separat zu entscheiden.
 
 Der nachfolgende ADR-0027-Stand bleibt als historische Entscheidungsebene
 unverändert dokumentiert.

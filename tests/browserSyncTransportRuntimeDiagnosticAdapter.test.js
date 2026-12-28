@@ -5659,8 +5659,52 @@ function registerAdapterR0ReplayTests({ test, assert, withAdapterCopy, runVirtua
       for (const group of ['resources','scheduler','pipe','launcher']) assert.ok(Object.values(snapshot.callCounts[group]).every(count => count === 0))
     })
   })
-  async function full({ mutation = null, entry = 'owner', scenario = 'capture-cap' } = {}) {
-    const sourcePlan = createAdapterSourceFixturePlan(await files())
+  // ADR 0033 row 8 covers the entire frontend. Derive the expected value
+  // independently from the raw fixture, before importing an adapter copy.
+  function frontendDigest(inputs) {
+    const hash = g36HarnessCreateHash('sha256').update('goldendawn-frontend-runtime-source-set-v1\n')
+    const paths = [...inputs.keys()].filter(name =>
+      ['index.html', 'package.json', 'package-lock.json'].includes(name) || name.startsWith('src/'))
+    paths.sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)))
+    for (const name of paths) {
+      const bytes = inputs.get(name)
+      hash.update([name, bytes.byteLength, sourceFixtureDigest(bytes, 'sha256')].join('\t') + '\n')
+    }
+    return hash.digest('hex')
+  }
+  async function historicalReplayFiles() {
+    // The only frontend delta from 8001cc7 is src/main.js. Overlay its raw
+    // bytes in this family only, before building both virtual Git and disk.
+    const inputs = await loadSourceFixtureFiles()
+    const main = await g36HarnessFs.readFile(g36HarnessPath.join(g36HarnessRepositoryRoot, 'tests/fixtures/adr0036/main.js.txt'))
+    assert.equal(sourceFixtureDigest(main, 'sha256'), '882677df917c23c4c92a06d042cab8998835ab027362338d4223981caa9b37d3')
+    inputs.set('src/main.js', new Uint8Array(main))
+    assert.equal(frontendDigest(inputs), r0ReplayNormativeRows(assert, inputs)[7].historical,
+      'historical frontend fixture incomplete: check all inputs against 8001cc7')
+    return inputs
+  }
+  async function checkCurrentFrontend() {
+    const inputs = await files()
+    const expected = r0ReplayNormativeRows(assert, inputs)[7]
+    const digest = frontendDigest(inputs)
+    assert.notEqual(digest, expected.historical, 'current frontend must exercise real drift')
+    const result = await full({ inputs })
+    completed(result)
+    const { equivalence } = result.owner.foundationProjection.replay
+    const row = equivalence.comparisons[7]
+    assert.equal(row.fieldId, expected.fieldId)
+    assert.equal(row.comparisonBasis, expected.basis)
+    assert.equal(row.observationState, 'observed')
+    assert.equal(row.historicalValue, expected.historical)
+    assert.equal(row.replayValue, digest)
+    assert.equal(row.result, 'mismatch')
+    assert.equal(equivalence.result, 'DIVERGED')
+    assert.equal(result.owner.terminalOutcome.observerGate, 'UNPROVEN')
+    assert.equal(result.owner.terminalOutcome.finding, 'inconclusive')
+    assert.equal(result.owner.terminalOutcome.evidenceStatus, 'NOT_EVIDENCE')
+  }
+  async function full({ mutation = null, entry = 'owner', scenario = 'capture-cap', inputs } = {}) {
+    const sourcePlan = createAdapterSourceFixturePlan(inputs ?? await historicalReplayFiles())
     let imported = false, result, rawProof = null
     await withAdapterCopy('virtual-runtime-conformance', mutation, async namespace => {
       imported = true
@@ -5687,7 +5731,7 @@ function registerAdapterR0ReplayTests({ test, assert, withAdapterCopy, runVirtua
     assert.equal(result.owner.finalizationCount, 1)
     assert.equal(result.owner.writerCallCount, 0)
   }
-  const control = () => controlPromise ??= full().then(result => { completed(result); return result })
+  const control = () => controlPromise ??= checkCurrentFrontend().then(freshControl)
   const freshControl = () => full().then(result => { completed(result); return result })
   const observed = new Set([1,2,3,4,5,6,7,8,11,17,41,42,43,44,45,46,47,48,49,50,51,52,53,54,56,57,58,59])
 /* ADR0038:sync */let g36ReplayRowRole='control';/* ADR0038:end */  function assertRows(rows, result) {

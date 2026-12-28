@@ -404,28 +404,27 @@ test('komponiert LichtwaldLog in main über den gemeinsamen Adapter und schützt
     mainSource,
     /<span>Veröffentlicht<\/span>\s*<strong>v0\.2\.2 – LichtwaldLog Local MVP<\/strong>/u
   )
-  assert.match(
+  const focus = mainSource.match(
+    /<section class="focus-panel"[^>]*>([\s\S]*?)<\/section>/u
+  )?.[1]
+  const milestone = mainSource.match(
+    /<aside class="milestone"[^>]*>([\s\S]*?)<\/aside>/u
+  )?.[1]
+  assert.ok(focus && milestone)
+  assert.match(focus, /lokale Gateway beantwortet der SyncAgent/u)
+  assert.match(focus, /ausschließlich den synthetischen syncTest mit leerer Nutzlast/u)
+  assert.match(focus, /Browsertransport ist separat geprüft/u)
+  assert.match(focus, /Dashboard ist noch nicht angebunden/u)
+  assert.match(focus, /unverschlüsselt in diesem Browserprofil/u)
+  assert.match(focus, /keine Cloud-Sicherung, keine Synchronisierung zwischen Geräten/u)
+  assert.match(focus, /keine Provideranbindung/u)
+  assert.match(milestone, /Browsercheck unter Windows vorbereiten/u)
+  assert.match(milestone, /stoppen oder betreut übergeben/u)
+  assert.match(milestone, /vollständige syncTest im Browser steht noch aus/u)
+  assert.doesNotMatch(mainSource, /Ein Browsertransport fehlt weiterhin/u)
+  assert.doesNotMatch(
     mainSource,
-    /Die lokale Gateway-\/SyncAgent-Komposition aus ADR 0025 ist umgesetzt/u
-  )
-  assert.match(
-    mainSource,
-    /ausschließlich den lokalen, leeren synthetischen syncTest/u
-  )
-  assert.match(mainSource, /Ein Browsertransport fehlt weiterhin/u)
-  assert.match(mainSource, /keinen externen Produktdatenfluss/u)
-  assert.match(mainSource, /keine Provideranbindung/u)
-  assert.match(
-    mainSource,
-    /Browser-SyncTransport – Entscheidungs- und Vertragsslice/u
-  )
-  assert.match(
-    mainSource,
-    /entscheidet ausschließlich die Grenze des Browser-SyncTransports/u
-  )
-  assert.match(
-    mainSource,
-    /Browser-End-to-End-Fluss, Betriebsgrenzen und optionale Provider folgen später getrennt/u
+    /\b(?:createSyncService|createBrowserSyncTransport|runSyncTest)\b/u
   )
   assert.doesNotMatch(mainSource, /\bcreateSyncAgent\b/u)
   assert.match(mainSource, /status status--next">Als Nächstes/u)

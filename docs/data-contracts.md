@@ -4,7 +4,7 @@
 
 | Feld | Wert |
 | --- | --- |
-| Projektphase | `v0.3.0 – ADR 0041 angenommen; isolierter Same-Origin-syncTest nicht umgesetzt; ADR 0040 vorgeschlagen; Ubuntu-CI ausstehend; Foundationbaseline 757/757 unverändert; overallGate FAIL; causeStatus CAUSE_NOT_PROVEN` |
+| Projektphase | `v0.2.2` veröffentlicht · `v0.3.0` in Arbeit |
 | Vertragsversion | `1.0` |
 | PromptVault-Speicherschema | `2` |
 | LearningHub-Schema | `2` |
@@ -21,9 +21,38 @@
 | LichtwaldLog-Persistenznamespace | `v1` |
 | LichtwaldLog-Snapshotlimit | 500.000 UTF-16-Codeeinheiten |
 | Agenten-Scope | SyncAgent, DataAgent und TestAgent |
-| CI-Stand (ADR 0039) | [ADR 0039](decisions/0039-bounded-adapter-ci-job-timeout.md) ist nach unabhängigem Dokumentreview ausdrücklich angenommen; der Workflow begrenzt nur `adapter` auf 30 Minuten, `verify` und `aggregate` weiter auf zehn. Der frühere ADR-0038-Implementierungsreview und die lokalen Artefakte gelten nicht für die neuen Workflowbytes. Ubuntu-CI steht aus. [Aktueller Stand](../CHANGELOG.md#adr-0039-annahme-und-workflowlimit--2026-10-04). |
-| Status | [ADR 0041](decisions/0041-isolated-local-same-origin-sync-test.md) ist seit Jans ausdrücklicher Annahme am 2026-10-26 entschieden, funktional aber nicht umgesetzt. Die begrenzte Freigabeausnahme ist keine Umsetzungs- oder Prüferlaubnis. Unabhängiger Dokumentreview der neuen Repositoryfassungen ausstehend; alter Diagnose- und Evidenzstatus unverändert. |
-| Letzte Aktualisierung | 2026-10-26 |
+| CI auf Ubuntu | [PR #77](https://github.com/Varudan/goldendawn-os/pull/77) und der Squash-Commit bestanden getrennte Läufe mit je 15 Jobs ([#126](https://github.com/Varudan/goldendawn-os/actions/runs/44936876162), [#127](https://github.com/Varudan/goldendawn-os/actions/runs/44939618487)). |
+| Unabhängige Prüfung | [PR #72](https://github.com/Varudan/goldendawn-os/pull/72) dokumentiert den abgeschlossenen Dokumentreview zu ADR 0041. Die Re-Reviews bis PR #77 gelten jeweils für die geprüften Fassungen. |
+| Stand | 2026-12-25 · Referenz [`ac1b807`](https://github.com/Varudan/goldendawn-os/commit/ac1b80767135a9699adb53163e4b87564f121042) · [Weg zu v0.3.0](roadmap.md#weg-zu-v030) |
+
+## Bestehender Vertrag und geplanter Browserpfad
+
+Der Vertrag für den leeren synthetischen `syncTest` bleibt bei Version
+`1.0`. Die lokale HTTP-Prüfung erreicht den echten SyncAgent. Im
+[SyncService](../src/services/syncService.js) bedeutet `ok: true`, dass
+eine gültige korrelierte Antwort eingegangen ist. Für einen fachlichen
+Erfolg muss zusätzlich `syncResponse.success === true` gelten.
+
+| Grenze | Implementierter Stand | Angenommenes Ziel gemäß [ADR 0041](decisions/0041-isolated-local-same-origin-sync-test.md) |
+| --- | --- | --- |
+| [Gateway](../server/localSyncGatewayHttpServer.js) | POST und OPTIONS für die API | Zusätzlich GET und HEAD für eine vorab festgelegte Assetliste auf derselben Origin |
+| [Browsertransport](../src/transports/browserSyncTransport.js) | Zehn Felder, `cors`, `no-referrer`, Antworttyp `cors` | Elf geordnete Felder, `same-origin`, `referrerPolicy: "same-origin"`, danach `referrer: ""`, Antworttyp `basic` |
+| Nachweis | Getrennte HTTP- und simulierte Transportprüfungen | Echtlauf mit Zuordnung von Anfrage, Agentenaufruf und Antwort sowie fristgerechtem Ressourcenabschluss |
+
+Die [Operatorsitzung](node-cdp-operator-session.md) und die
+[Supervision](node-cdp-operator-supervision.md) haben eigene Bedienverträge.
+Sie erweitern den Fachvertrag nicht. Ein vorläufiges Übernahmeangebot,
+bestätigte Verantwortung und tatsächlicher Ressourcenabschluss bleiben
+getrennte Aussagen. Die reale Windows-/CDP-Fähigkeit ist offen.
+
+**Diagnosegrenze.** SAC bleibt aktiv. ADR 0040 ist vorgeschlagen. Der alte
+Chrome-Lauf bleibt bei `overallGate: FAIL` und `causeStatus: CAUSE_NOT_PROVEN`.
+Authentisches `A_obs` fehlt. Für die Foundation und Testkopien gelten
+`NOT_EVIDENCE` und `runtimeRecord:null`.
+
+> Die folgenden datierten Abschnitte halten den damaligen Stand fest.
+> Ihre offenen Reviews, CI-Schritte und Laufreihenfolgen sind historisch.
+> Für die heutige Planung gilt die [Roadmap](roadmap.md#weg-zu-v030).
 
 ## ADR-0041-Annahme des isolierten Same-Origin-syncTest / 2026-10-26
 
@@ -3526,13 +3555,9 @@ fokussiert geprüft. Der gebundene historische ADR-0037-Implementierungsreview u
 Featurecommit sind abgeschlossen. Der damalige ADR-0036-Foundationabgleich ist
 dokumentiert; sein unabhängiger Dokumentreview ist laut Jans Chatbericht mit
 `PASS` ohne Befund für die gebundenen Vorannahmebytes abgeschlossen.
-Vor dem neu gebundenen, ausdrücklich beauftragten netzwerkfreien
-Adapterimplementierungs- und Testslice stehen der unabhängige Dokumentreview
-dieses Load-/Hashabgleichs und bei Erfolg Jans manueller Dokumentationscommit.
-Aktuell gilt die oben gebundene 757/757-Baseline. Adapterimplementierung und
-Adaptertests fehlen; ein sichtbarer Diagnoselauf bleibt geschlossen.
-Browserkomposition und lokaler Browser-End-to-End-`syncTest` bleiben bis zu
-einem späteren vollständig neuen ADR-0029-Gesamt-`PASS` geschlossen.
+Die gebundene Foundationbaseline umfasst 757 Tests. PR #70 hat den
+Adapter samt Tests übernommen. Ein sichtbarer Diagnoselauf bleibt gesperrt.
+Der isolierte Produktpfad hat eigene Voraussetzungen gemäß ADR 0041.
 
 ## Historischer Browser Transport Diagnostic Foundation Effects Protocol / ADR 0033
 
@@ -3555,12 +3580,8 @@ ADR-0033-Port- und Referenzregeln gelten nur soweit fort, wie sie nicht durch
 die oben dokumentierte ADR-0037-Notification mit zwei Capabilityrollen gezielt
 korrigiert sind. Der damalige unabhängige ADR-0036-Dokumentreview des Foundationabgleichs
 ist laut Jans Chatbericht mit `PASS` ohne Befund für die gebundenen
-Vorannahmebytes abgeschlossen. Vor dem neu gebundenen, ausdrücklich beauftragten netzwerkfreien
-Adapterimplementierungs- und Testslice stehen der unabhängige Dokumentreview
-dieses Load-/Hashabgleichs und bei Erfolg Jans manueller Dokumentationscommit.
-Adapterimplementierung, Adaptertests, Parser,
-Queue, Timer, Browser, CDP, Netzwerk und ein Diagnoselauf sind nicht
-autorisiert. Das ADR-0029-Gesamtgate bleibt `FAIL`, die Ursache
+Vorannahmebytes abgeschlossen. Die damalige Entscheidung autorisierte keine
+Adapterausführung. Das ADR-0029-Gesamtgate bleibt `FAIL`, die Ursache
 `CAUSE_NOT_PROVEN`.
 
 ### Öffentliche API, Capability und Referenzinvariante
@@ -5967,11 +5988,8 @@ geprüft. Der gebundene historische ADR-0037-Implementierungsreview und Jans unv
 Featurecommit sind abgeschlossen. Der damalige ADR-0036-Foundationabgleich ist
 dokumentiert; sein unabhängiger Dokumentreview ist laut Jans Chatbericht mit
 `PASS` ohne Befund für die gebundenen Vorannahmebytes abgeschlossen.
-Vor dem neu gebundenen, ausdrücklich beauftragten netzwerkfreien
-Adapterimplementierungs- und Testslice stehen der unabhängige Dokumentreview
-dieses Load-/Hashabgleichs und bei Erfolg Jans manueller Dokumentationscommit. Adapterimplementierung, Adaptertests,
-sichtbarer Diagnoselauf, Browserkomposition und Browser-End-to-End bleiben
-geschlossen.
+Die spätere Adapterimplementierung aus PR #70 belegt keine reale
+Diagnose oder Browserkomposition.
 
 <a id="browser-sync-transport-runtime-diagnostic-adapter--adr-0036"></a>
 
@@ -6337,10 +6355,8 @@ dokumentiert; sein unabhängiger Dokumentreview ist laut Jans Chatbericht mit
 `PASS` ohne Befund für die gebundenen Vorannahmebytes abgeschlossen. Jan hat
 ADR 0036 am `2026-09-12` ausdrücklich angenommen.
 Adapterabhängige positive Claims bleiben `unproven`, und ohne früheres
-authentisches `A_obs` ist ein Record verboten. Der aktuelle unabhängige Dokumentreview steht aus; bei Erfolg folgt Jans
-manueller Dokumentationscommit vor einem neuen Adapterauftrag. Die aktiven Foundation-,
-Load-/Rohhash- und Testbindungen sind in ADR 0036 nachgeführt; das ist kein
-Adapter-Wiringnachweis und keine Implementierungs- oder Lauffreigabe.
+authentisches `A_obs` ist ein Record verboten. Die in ADR 0036 dokumentierten
+Foundation-, Load-/Rohhash- und Testbindungen erteilen keine Lauffreigabe.
 
 Nach terminalem Cleanup wird ein neuer referenzdisjunkter Record mit exakt den
 bestehenden 17 Rootfeldern materialisiert. `projectionType` wird zu
@@ -8722,18 +8738,12 @@ Der gebundene historische ADR-0037-Implementierungsreview und Jans unveränderte
 Featurecommit sind abgeschlossen. Der damalige ADR-0036-Foundationabgleich ist
 dokumentiert; sein unabhängiger Dokumentreview ist laut Jans Chatbericht mit
 `PASS` ohne Befund für die gebundenen Vorannahmebytes abgeschlossen.
-Vor dem neu gebundenen, ausdrücklich beauftragten netzwerkfreien
-Adapterimplementierungs- und Testslice stehen der unabhängige Dokumentreview
-dieses Load-/Hashabgleichs und bei Erfolg Jans manueller Dokumentationscommit.
-Adapterimplementierung und Adaptertests fehlen; ein Runtimevorgang bleibt
-geschlossen.
+Der netzwerkfreie Adapter und seine Tests sind inzwischen implementiert.
 Zielbrowser,
 `T_replay`, Observer, der einzelne Request, Benutzerinteraktion und Cleanup
 benötigen auch danach eine eigene ausdrückliche Autorisierung.
-Browserkomposition und lokaler Browser-End-to-End-`syncTest`
-bleiben bis zu einem späteren vollständig neuen ADR-0029-Gesamt-`PASS`
-geschlossen. Eine angenommene Entscheidung, eine implementierte Policy oder
-die isolierte Transportexistenz öffnet keines dieser Gates automatisch.
+Die frühere Reihenfolge gilt für den Diagnosepfad. Die isolierte
+Prüfansicht unterliegt dem engeren Vertrag aus ADR 0041.
 
 Die folgenden ADR-0027- und ADR-0026-Abschnitte bewahren den damaligen
 Entscheidungs- und Vorimplementierungsstand historisch unverändert.
@@ -8970,8 +8980,9 @@ die Browserkomposition öffnen.
 
 ADR 0026 ergänzt ADR 0017, ADR 0020, ADR 0023 und ADR 0025, ersetzt keine
 bestehende Entscheidung und verändert weder SyncContract, SyncService-Port,
-Local SyncGateway noch SyncAgent. Der folgende Vertrag ist entschieden, aber
-noch nicht implementiert oder in `src/main.js` komponiert.
+Local SyncGateway noch SyncAgent. Dieser Abschnitt beschreibt den
+damaligen Entwurf vor der Umsetzung und den Korrekturen durch ADR 0027
+und ADR 0028.
 
 ### Geplantes Modul, Factory und API
 
@@ -11688,8 +11699,8 @@ geparsten Request ausschließlich als neue defensive Projektion akzeptieren.
 Der lokale HTTP-Handler kann einen bestandenen Wire-Request bis zu dieser
 Boundary führen und bei Akzeptanz synchron höchstens einmal an den lokalen
 SyncAgent übergeben. Nur der abgesicherte exakte Erfolg antwortet mit HTTP
-`200`. Ohne Browser-SyncTransport entsteht daraus weiterhin kein Browser- oder
-Provideraufruf.
+`200`. Die isolierte Transportimplementierung ist im Dashboard nicht
+angeschlossen. Provider werden nicht aufgerufen.
 
 ### Response für syncTest
 
@@ -12351,12 +12362,9 @@ umgesetzt sowie geprüft. Der gebundene historische ADR-0037-Implementierungsrev
 Featurecommit sind abgeschlossen. Der damalige ADR-0036-Foundationabgleich ist
 dokumentiert; sein unabhängiger Dokumentreview ist laut Jans Chatbericht mit
 `PASS` ohne Befund für die gebundenen Vorannahmebytes abgeschlossen.
-Vor dem neu gebundenen, ausdrücklich beauftragten netzwerkfreien
-Adapterimplementierungs- und Testslice stehen der unabhängige Dokumentreview
-dieses Load-/Hashabgleichs und bei Erfolg Jans manueller Dokumentationscommit. Adapterimplementierung, Adaptertests und sichtbarer
-Diagnoselauf bleiben geschlossen. Produktive SyncService-/`src/main.js`-
-Komposition und Browser-End-to-End-Fluss fehlen weiterhin und folgen erst nach
-einem späteren vollständig neuen ADR-0029-Gesamt-`PASS`.
+Der Diagnoseadapter ist netzwerkfrei umgesetzt. Für den isolierten
+Same-Origin-`syncTest` gilt ADR 0041. Die spätere Anwendungskomposition
+bleibt eine eigene Entscheidung nach der isolierten Abnahme.
 
 Die transportneutrale SyncGateway Request Boundary implementiert für einen
 bereits vollständig materialisierten JavaScript-Wert:
